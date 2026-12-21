@@ -9,7 +9,7 @@ func TestEncryptedReporterMetadata(t *testing.T) {
 	db := newDatabase(t)
 	ctx := context.Background()
 
-	_, err := db.db.Exec(ctx, `INSERT INTO reporters (reporter, role, name) VALUES ('GABC123', 1, 'Test')`)
+	_, err := db.pool.Exec(ctx, `INSERT INTO reporters (address, role, name) VALUES ('GABC123', 1, 'Test')`)
 	if err != nil {
 		t.Fatalf("insert test reporter: %v", err)
 	}
