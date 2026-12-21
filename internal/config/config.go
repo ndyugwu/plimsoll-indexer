@@ -56,6 +56,7 @@ type Config struct {
 	// Network is the preset name the defaults below came from.
 	Network     string
 	DatabaseURL string
+	DatabaseReadURL string
 	// DatabasePassword overrides the password in DatabaseURL. ResolveSecrets
 	// fills it from the backend secret named by DatabasePasswordName.
 	DatabasePassword     string
@@ -298,6 +299,7 @@ func Validate() (Config, Report) {
 	c := Config{
 		Network:              network,
 		DatabaseURL:          os.Getenv("DATABASE_URL"),
+		DatabaseReadURL:      envOr("DATABASE_READ_URL", os.Getenv("DATABASE_URL")),
 		DatabasePasswordName: strings.TrimSpace(os.Getenv("DATABASE_PASSWORD_SECRET_NAME")),
 		Port:                 envOr("PORT", "8080"),
 		HorizonURL:           strings.TrimRight(envOr("HORIZON_URL", preset.HorizonURL), "/"),
@@ -330,6 +332,8 @@ func Validate() (Config, Report) {
 	if c.DatabaseURL == "" {
 		rep.fail(i, errors.New("DATABASE_URL is required"))
 	}
+
+	rep.add("DATABASE_READ_URL", "Postgres URL", c.DatabaseReadURL, false, true)
 
 	i = rep.add("PORT", "port (1-65535)", c.Port, false, false)
 	if n, err := strconv.Atoi(c.Port); err != nil || n < 1 || n > 65535 {

@@ -103,7 +103,7 @@ func run(cfg config.Config, build buildinfo.Info, loggers *componentLoggers) err
 		log.Info("secrets loaded", "provider", cfg.SecretsProvider)
 	}
 
-	db, err := store.OpenWithPassword(ctx, cfg.DatabaseURL, cfg.DatabasePassword)
+	db, err := store.OpenReadWrite(ctx, cfg.DatabaseURL, cfg.DatabasePassword, cfg.DatabaseReadURL, cfg.DatabaseReadPassword)
 	if err != nil {
 		return err
 	}
