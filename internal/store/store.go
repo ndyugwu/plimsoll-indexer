@@ -117,7 +117,7 @@ type AuditEvent struct {
 // Open connects to the database and brings its schema up to date by applying
 // any pending migrations (see migrate.go).
 func Open(ctx context.Context, url string) (*Store, error) {
-	return OpenWithPassword(ctx, url, "", "")
+	return OpenWithPassword(ctx, url, "")
 }
 
 // OpenReadWrite connects to the write and read databases separately, with optional passwords.
