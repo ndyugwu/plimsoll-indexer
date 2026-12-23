@@ -39,6 +39,7 @@ var ErrWebhookLimit = errors.New("webhook endpoint limit reached")
 
 type Store struct {
 	pool *pgxpool.Pool
+	readPool *pgxpool.Pool
 
 	// Publisher receives events newly written by ApplyEvents, after the
 	// transaction that stored them commits, so live API streams see data that
@@ -117,6 +118,38 @@ type AuditEvent struct {
 // any pending migrations (see migrate.go).
 func Open(ctx context.Context, url string) (*Store, error) {
 	return OpenWithPassword(ctx, url, "")
+}
+
+// OpenReadWrite connects to the write and read databases separately, with optional passwords.
+func OpenReadWrite(ctx context.Context, writeURL, writePassword, readURL, readPassword string) (*Store, error) {
+	store, err := OpenWithPassword(ctx, writeURL, writePassword)
+	if err != nil {
+		return nil, err
+	}
+	if readURL != "" && readURL != writeURL {
+		rCfg, err := poolConfig(readURL, readPassword)
+		if err != nil {
+			store.Close()
+			return nil, err
+		}
+		rPool, err := pgxpool.NewWithConfig(ctx, rCfg)
+		if err != nil {
+			store.Close()
+			return nil, fmt.Errorf("connect read pool: %w", err)
+		}
+		if err := rPool.Ping(ctx); err != nil {
+			rPool.Close()
+			store.Close()
+			return nil, fmt.Errorf("ping read pool: %w", err)
+		}
+		store.readPool = rPool
+	}
+	return store, nil
+}
+
+// OpenWithReadURL connects to the write and read databases separately.
+func OpenWithReadURL(ctx context.Context, writeURL, readURL string) (*Store, error) {
+	return OpenReadWrite(ctx, writeURL, "", readURL, "")
 }
 
 // OpenWithPassword is Open with the connection password replaced by password
