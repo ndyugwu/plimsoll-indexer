@@ -9,7 +9,8 @@ func TestEncryptedReporterMetadata(t *testing.T) {
 	s, _ := openStore(t)
 	ctx := context.Background()
 
-	_, err := s.pool.Exec(ctx, `INSERT INTO reporters (address, role, name, active) VALUES ('GABC123', 1, 'Test', true)`)
+	_, err := s.pool.Exec(ctx, `INSERT INTO reporters (address, role, name, active, updated_ledger, updated_at)
+VALUES ('GABC123', 1, 'Test', true, 1, now())`)
 	if err != nil {
 		t.Fatalf("insert test reporter: %v", err)
 	}
